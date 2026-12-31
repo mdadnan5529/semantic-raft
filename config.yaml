@@ -1,0 +1,37 @@
+# Semantic Raft 3-node heterogeneous cluster configuration
+# All 3 nodes use Groq with different models for diverse blind verification.
+# Set GROQ_API_KEY via environment variable or local .env file (never commit real keys).
+
+cluster:
+  # Election and heartbeat timeouts tuned for responsive local failover demos
+  heartbeat_timeout: 500ms
+  election_timeout: 500ms
+  leader_lease_timeout: 500ms
+  commit_timeout: 100ms
+  # HTTP RPC timeout for blind semantic verification calls
+  verify_timeout: 30s
+  # LLM retry settings for 429 rate-limits and transient errors
+  llm_max_retries: 4
+  llm_initial_backoff: 1s
+
+nodes:
+  - id: node-1
+    http_addr: 127.0.0.1:18081
+    provider: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
+
+  - id: node-2
+    http_addr: 127.0.0.1:18082
+    provider: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-20b
+
+  - id: node-3
+    http_addr: 127.0.0.1:18083
+    provider: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: qwen/qwen3.8-27b
